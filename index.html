@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>محادثة ذكاء اصطناعي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2933, #020617);
+      color: #f9fafb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      margin: 16px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    /* الشريط الجانبي */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.7));
+      border-inline-end: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 15px;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .transparent-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.4);
+      color: #e5e7eb;
+      padding: 8px 12px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .transparent-btn:hover {
+      background: rgba(148, 163, 184, 0.15);
+      border-color: rgba(148, 163, 184, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .transparent-btn:active {
+      transform: translateY(0);
+      opacity: 0.9;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    .tab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tab-item {
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid transparent;
+      color: #d1d5db;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .tab-item span {
+      opacity: 0.9;
+    }
+
+    .tab-item small {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .tab-item:hover {
+      border-color: rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .tab-item.active {
+      border-color: rgba(56, 189, 248, 0.8);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
+      color: #e5e7eb;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-footer a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 11px;
+    }
+
+    .sidebar-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* منطقة المحادثة */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .chat-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.7));
+    }
+
+    .chat-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .chat-title-main {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .chat-title-sub {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+      margin-inline-start: 6px;
+    }
+
+    /* زر الهامبرغر */
+    .hamburger {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .hamburger:hover {
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    .hamburger-lines {
+      width: 16px;
+      height: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hamburger-lines span {
+      display: block;
+      height: 2px;
+      border-radius: 999px;
+      background: #e5e7eb;
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      position: relative;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #0b1120;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-meta {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 3px;
+    }
+
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .typing-dots span {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #9ca3af;
+      animation: blink 1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.2; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .chat-footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.8));
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-height: 40px;
+      max-height: 120px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.7);
+      color: #e5e7eb;
+      resize: none;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    .chat-input::placeholder {
+      color: #6b7280;
+    }
+
+    .chat-input:focus {
+      border-color: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .send-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #0b1120;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.45);
+    }
+
+    .send-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .helper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .helper-row span {
+      opacity: 0.9;
+    }
+
+    .helper-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 4px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.6);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover {
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    /* منيو الهامبرغر (على الشاشات الصغيرة) */
+    .mobile-sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(10px);
+      display: none;
+      z-index: 20;
+    }
+
+    .mobile-sidebar {
+      width: 260px;
+      max-width: 80%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.98);
+      border-inline-end: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mobile-sidebar-close {
+      align-self: flex-end;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.4);
+      color: #e5e7eb;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .hamburger {
+        display: inline-flex;
+      }
+
+      .chat-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .chat-body {
+        padding: 12px;
+      }
+
+      .message {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- الشريط الجانبي (ديسكتوب) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">AI Chat</div>
+        <div class="badge">Gemma-3</div>
+      </div>
+
+      <button class="transparent-btn new-chat-btn" id="newChatBtnDesktop">
+        + محادثة جديدة
+      </button>
+
+      <div>
+        <div class="section-title">الجلسات</div>
+        <div class="tab-list" id="sessionsList">
+          <button class="tab-item active">
+            <span>جلسة حالية</span>
+            <small>مباشر الآن</small>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">مميزات سريعة</div>
+        <div class="tab-list">
+          <button class="tab-item">
+            <span>تلخيص نص</span>
+            <small>ألصق نص طويل</small>
+          </button>
+          <button class="tab-item">
+            <span>شرح كود</span>
+            <small>HTML / CSS / JS</small>
+          </button>
+          <button class="tab-item">
+            <span>أفكار محتوى</span>
+            <small>منشورات / مقاطع</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>نموذج: gemma-3-27b</span>
+        <span>قد تحدث أخطاء، تحقّق من النتائج.</span>
+      </div>
+    </aside>
+
+    <!-- منطقة المحادثة -->
+    <main class="chat-area">
+      <header class="chat-header">
+        <div class="chat-title">
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="chat-title-main">محادثة مع الذكاء الاصطناعي</span>
+            <span class="status-dot"></span>
+          </div>
+          <span class="chat-title-sub">اسأل أي شيء، وسيتم إرسال سؤالك إلى واجهة Gemma-3</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="transparent-btn" id="newChatBtnHeader">
+            محادثة جديدة
+          </button>
+          <button class="hamburger" id="hamburgerBtn" aria-label="القائمة">
+            <div class="hamburger-lines">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <section class="chat-body" id="chatBody">
+        <div class="message ai">
+          أهلاً بك 👋  
+          اكتب سؤالك أو طلبك، وسأحاول الرد بأفضل شكل ممكن.
+          <div class="message-meta">النظام · جاهز للاستقبال</div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+          <span>الذكاء الاصطناعي يكتب</span>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="chat-footer">
+        <div class="input-row">
+          <textarea
+            id="chatInput"
+            class="chat-input"
+            rows="1"
+            placeholder="اكتب رسالتك هنا ثم اضغط إرسال أو Enter..."
+          ></textarea>
+          <button class="send-btn" id="sendBtn">
+            إرسال
+          </button>
+        </div>
+        <div class="helper-row">
+          <span>Enter للإرسال · Shift + Enter لسطر جديد</span>
+          <div class="helper-actions">
+            <button class="chip" id="clearChatChip">مسح المحادثة</button>
+            <button class="chip" id="exampleChip">مثال سؤال</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- منيو الهامبرغر للموبايل -->
+  <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay">
+    <div class="mobile-sidebar">
+      <button class="mobile-sidebar-close" id="mobileSidebarClose">إغلاق</button>
+
+      <div class="sidebar-header" style="margin-top:8px;">
+        <div class="logo">AI Chat</div>
+        <div class="badge">Gemma-3</div>
+      </div>
+
+      <button class="transparent-btn new-chat-btn" id="newChatBtnMobile">
+        + محادثة جديدة
+      </button>
+
+      <div>
+        <div class="section-title">الجلسات</div>
+        <div class="tab-list">
+          <button class="tab-item active">
+            <span>جلسة حالية</span>
+            <small>مباشر الآن</small>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">مميزات سريعة</div>
+        <div class="tab-list">
+          <button class="tab-item">
+            <span>تلخيص نص</span>
+            <small>ألصق نص طويل</small>
+          </button>
+          <button class="tab-item">
+            <span>شرح كود</span>
+            <small>HTML / CSS / JS</small>
+          </button>
+          <button class="tab-item">
+            <span>أفكار محتوى</span>
+            <small>منشورات / مقاطع</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>نموذج: gemma-3-27b</span>
+        <span>قد تحدث أخطاء، تحقّق من النتائج.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // عناصر DOM
+    const chatBody = document.getElementById("chatBody");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const typingIndicator = document.getElementById("typingIndicator");
+
+    const newChatBtnDesktop = document.getElementById("newChatBtnDesktop");
+    const newChatBtnHeader = document.getElementById("newChatBtnHeader");
+    const newChatBtnMobile = document.getElementById("newChatBtnMobile");
+    const clearChatChip = document.getElementById("clearChatChip");
+    const exampleChip = document.getElementById("exampleChip");
+
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+    const mobileSidebarOverlay = document.getElementById("mobileSidebarOverlay");
+    const mobileSidebarClose = document.getElementById("mobileSidebarClose");
+
+    // فتح/إغلاق منيو الموبايل
+    hamburgerBtn.addEventListener("click", () => {
+      mobileSidebarOverlay.style.display = "block";
+    });
+
+    mobileSidebarClose.addEventListener("click", () => {
+      mobileSidebarOverlay.style.display = "none";
+    });
+
+    mobileSidebarOverlay.addEventListener("click", (e) => {
+      if (e.target === mobileSidebarOverlay) {
+        mobileSidebarOverlay.style.display = "none";
+      }
+    });
+
+    // دالة إضافة رسالة
+    function addMessage(content, role = "ai") {
+      const msg = document.createElement("div");
+      msg.className = "message " + (role === "user" ? "user" : "ai");
+      msg.textContent = content;
+      chatBody.insertBefore(msg, typingIndicator);
+      chatBody.scrollTop = chatBody.scrollHeight;
+      return msg;
+    }
+
+    // مسح المحادثة
+    function resetChat() {
+      const messages = chatBody.querySelectorAll(".message");
+      messages.forEach((m) => m.remove());
+      addMessage("بدأنا محادثة جديدة ✨\nاكتب سؤالك أو طلبك.", "ai");
+    }
+
+    newChatBtnDesktop.addEventListener("click", resetChat);
+    newChatBtnHeader.addEventListener("click", resetChat);
+    newChatBtnMobile.addEventListener("click", () => {
+      resetChat();
+      mobileSidebarOverlay.style.display = "none";
+    });
+
+    clearChatChip.addEventListener("click", resetChat);
+
+    exampleChip.addEventListener("click", () => {
+      chatInput.value = "اشرح لي هذا الكود HTML + CSS + JS بطريقة بسيطة.";
+      chatInput.focus();
+    });
+
+    // دالة استدعاء API (تحويل من Python إلى JS)
+    async function callGemmaAPI(message) {
+      const url = "https://gemma3.cc/api/chat";
+
+      // في المتصفح لا يمكن تغيير User-Agent، لذلك نكتفي بالهيدرز المهمة
+      const payload = {
+        model: "gemma-3-27b",
+        messages: [{ role: "user", content: message }],
+      };
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const text = await response.text();
+
+      // نفس فكرة الـ regex في Python:
+      // t="".join(re.findall(r'\d+:"([^"]*)"',r.text))
+      const regex = /\d+:"([^"]*)"/g;
+      let match;
+      let collected = "";
+
+      while ((match = regex.exec(text)) !== null) {
+        collected += match[1];
+      }
+
+      let cleaned = collected
+        .replace(/\\n/g, "\n")
+        .replace(/\\"/g, '"')
+        .trim();
+
+      if (!cleaned) {
+        // لو ما قدرنا نستخرج، نرجع النص كامل كـ fallback
+        cleaned = text;
+      }
+
+      return cleaned;
+    }
+
+    // إرسال الرسالة
+    async function sendMessage() {
+      const content = chatInput.value.trim();
+      if (!content) return;
+
+      // أضف رسالة المستخدم
+      addMessage(content, "user");
+      chatInput.value = "";
+      chatInput.style.height = "auto";
+
+      // فعّل مؤشر الكتابة
+      typingIndicator.style.display = "flex";
+      chatBody.scrollTop = chatBody.scrollHeight;
+      sendBtn.disabled = true;
+
+      try {
+        const reply = await callGemmaAPI(content);
+        addMessage(reply || "لم يصل رد صالح من واجهة البرمجة.", "ai");
+      } catch (err) {
+        console.error(err);
+        addMessage("حدث خطأ أثناء الاتصال بالذكاء الاصطناعي.\nحاول مرة أخرى بعد قليل.", "ai");
+      } finally {
+        typingIndicator.style.display = "none";
+        sendBtn.disabled = false;
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+
+    // التحكم في Enter / Shift+Enter
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // تكبير/تصغير ارتفاع الـ textarea تلقائياً
+    chatInput.addEventListener("input", () => {
+      chatInput.style.height = "auto";
+      chatInput.style.height = chatInput.scrollHeight + "px";
+    });
+  </script>
+</body>
+</html>
